@@ -74,7 +74,7 @@ def test_run_defaults_to_current_directory_and_environment_model(
     monkeypatch.setattr("triage.tui.run_tui", fake_run_tui)
     monkeypatch.setenv("TRIAGE_MODEL", "openrouter/openai/gpt-4o-mini")
 
-    result = runner.invoke(app, ["run"])
+    result = runner.invoke(app, ["run", "--allow-cloud"])
 
     assert result.exit_code == 0, result.output
     assert calls == {
