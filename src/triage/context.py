@@ -165,6 +165,8 @@ def collect_context(
         reason = context_path_reason(path, project_root)
         display_path = _relative_path(path, project_root)
         display = display_path.as_posix() if display_path is not None else str(path)
+        if reason == "file does not exist" and provided_content is not None:
+            reason = None
         if reason is not None:
             excluded.append(ExcludedFile(role, display, reason))
             continue
