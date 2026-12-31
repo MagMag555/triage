@@ -184,9 +184,22 @@ Everything can also be passed inline:
 triage run demo_app --model ollama/qwen2.5-coder:7b --tests tests
 ```
 
+```text
 `--tests` sets pytest paths relative to the project root and can be repeated; without it, pytest's normal discovery is used.
 
-> **Privacy:** `triage` sends the failing file's source code, the pytest traceback, and the test file to your chosen model provider. With Ollama, nothing leaves your machine.
+Preview the exact safe context without calling an LLM:
+
+```bash
+triage run . --dry-run
+```
+
+The dry run executes pytest, then lists every file that would be sent and its UTF-8 byte count. It never calls a model. Triage excludes files outside the project, `.env` and other secret files, private keys/certificates, generated directories, ignored dependency/cache directories, files matched by `.gitignore`, non-Python files, and files containing obvious hard-coded secret patterns.
+
+Cloud models require an interactive confirmation before the first request. Use `--allow-cloud` only when that is intentional. Ollama models (`ollama/...`) stay local.
+
+> **Privacy:** `triage` sends only the selected source file, test file, and pytest traceback to your chosen model provider. With Ollama, nothing leaves your machine.
+
+```
 
 ## How it works
 
