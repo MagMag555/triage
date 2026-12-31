@@ -156,6 +156,7 @@ def _build_messages(
         {"role": "user", "content": "\n".join(parts)},
     ]
 
+
 def _resolve_model(model: str | None) -> str:
     return model or os.environ.get("TRIAGE_MODEL") or _DEFAULT_MODEL
 
@@ -188,7 +189,12 @@ def request_fix(
     """
     resolved_model = _resolve_model(model)
     messages = _build_messages(
-        code, traceback, source_path=source_path, test_code=test_code, test_path=test_path
+        code,
+        traceback,
+        source_path=source_path,
+        test_code=test_code,
+        test_path=test_path,
+        project_root=project_root,
     )
     complete = completion or _litellm_completion
     try:
