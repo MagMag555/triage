@@ -198,8 +198,6 @@ Cloud models require an interactive confirmation before the first request. Use `
 
 > **Privacy:** `triage` sends only the selected source file, test file, and pytest traceback to your chosen model provider. With Ollama, nothing leaves your machine.
 
-```
-
 ## How it works
 
 | Stage | Module | Responsibility |
