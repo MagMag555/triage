@@ -213,7 +213,7 @@ Cloud models require an interactive confirmation before the first request. Use `
 ## CLI
 
 ```text
-triage run [PATH] [--model/-m MODEL] [--tests/-t PATH]...
+triage run [PATH] [--model/-m MODEL] [--tests/-t PATH]... [--dry-run] [--allow-cloud]
 ```
 
 ## Record the demo
