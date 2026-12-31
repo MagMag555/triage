@@ -1,8 +1,7 @@
 <!--
   Demo GIF placeholder — record it with `vhs demo.tape` (see "Record the demo")
   and commit the generated `demo.gif` next to this README.
-  Before publishing, replace `your-org` below and in the clone URLs with your
-  GitHub user or organization.
+  Repository links point to MagMag555/triage.
 -->
 <p align="center">
   <img src="demo.gif" alt="triage demo – a failing test, an AI-proposed diff, and [A] to stabilize it" width="900">
@@ -18,7 +17,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/triage/"><img alt="PyPI" src="https://img.shields.io/pypi/v/triage.svg"></a>
-  <a href="https://github.com/your-org/triage/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/your-org/triage/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/MagMag555/triage/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MagMag555/triage/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://pypi.org/project/triage/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/triage.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-10b981.svg"></a>
 </p>
@@ -45,7 +44,7 @@ pipx install triage
 From source (for development):
 
 ```bash
-git clone https://github.com/your-org/triage.git
+git clone https://github.com/MagMag555/triage.git
 cd triage
 pip install -e ".[dev]"
 ```
@@ -71,7 +70,7 @@ triage run .
 Or try the bundled demo project, which ships with an intentionally broken function and a failing test:
 
 ```bash
-git clone https://github.com/your-org/triage.git
+git clone https://github.com/MagMag555/triage.git
 cd triage
 pipx install triage   # skip if you already ran the install step
 triage run demo_app
@@ -99,6 +98,49 @@ The screen is split into the **patient chart** on the left (test-run history and
 ## Configuration
 
 `triage` talks to LLMs through [litellm](https://github.com/BerriAI/litellm). Pick a model with `--model` or the `TRIAGE_MODEL` environment variable (default: `gpt-4o-mini`).
+
+### Use your own model
+
+triage supports any model name understood by [LiteLLM](https://docs.litellm.ai/docs/providers).
+
+You can select a model in three ways:
+
+1. Pass it directly with `--model`
+2. Set the `TRIAGE_MODEL` environment variable
+3. Use the default model: `gpt-4o-mini`
+
+The priority is:
+
+```text
+--model > TRIAGE_MODEL > gpt-4o-mini
+```
+
+#### Ollama
+
+```bash
+ollama pull qwen2.5-coder:7b
+export TRIAGE_MODEL=ollama/qwen2.5-coder:7b
+triage run .
+```
+
+On Windows PowerShell:
+
+```powershell
+ollama pull qwen2.5-coder:7b
+$env:TRIAGE_MODEL = "ollama/qwen2.5-coder:7b"
+triage run .
+```
+
+#### Other LiteLLM models
+
+```bash
+triage run . --model gpt-4o-mini
+triage run . --model anthropic/claude-3-5-sonnet-20241022
+triage run . --model openrouter/openai/gpt-4o-mini
+triage run . --model ollama/qwen2.5-coder:7b
+```
+
+For cloud providers, configure the corresponding API key first. With Ollama, the model can run locally without sending code to a cloud provider.
 
 ### Ollama (local, free, no API key)
 
