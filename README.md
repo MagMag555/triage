@@ -184,7 +184,6 @@ Everything can also be passed inline:
 triage run demo_app --model ollama/qwen2.5-coder:7b --tests tests
 ```
 
-```text
 `--tests` sets pytest paths relative to the project root and can be repeated; without it, pytest's normal discovery is used.
 
 Preview the exact safe context without calling an LLM:
