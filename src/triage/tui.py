@@ -521,6 +521,7 @@ class TriageApp(App[None]):
                 source_path=failure.source_file,
                 test_code=failure.test_code,
                 test_path=failure.test_file,
+                project_root=self.project_root,
                 model=self.model,
                 completion=self._completion,
             )
