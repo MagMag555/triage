@@ -136,6 +136,10 @@ def context_path_reason(path: Path, root: Path) -> str | None:
         return "ignored dependency/cache directory"
     if parts & GENERATED_DIR_NAMES:
         return "generated directory"
+    if name.startswith(("generated_", "gen_")) or name.endswith(
+        ("_generated.py", ".generated.py", "_pb2.py")
+    ):
+        return "generated source file"
     if name in SENSITIVE_NAMES or name.startswith(".env."):
         return "environment or secret file"
     if resolved.suffix.lower() in SENSITIVE_SUFFIXES:
