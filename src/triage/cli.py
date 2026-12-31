@@ -116,7 +116,8 @@ def run(
         if not selected_model.lower().startswith("ollama/") and not allow_cloud:
             if not sys.stdin.isatty():
                 typer.echo(
-                    "A cloud model was selected. Re-run with --allow-cloud or use an ollama/... model.",
+                    "A cloud model was selected. Re-run with --allow-cloud or use "
+                    "an ollama/... model.",
                     err=True,
                 )
                 raise typer.Exit(code=2)
