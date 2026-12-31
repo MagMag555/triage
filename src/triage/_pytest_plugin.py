@@ -17,6 +17,8 @@ from typing import Any
 
 import pytest
 
+from triage.context import context_path_reason
+
 REPORT_ENV_VAR = "TRIAGE_PYTEST_REPORT"
 
 _TRIAGE_PACKAGE = Path(__file__).resolve().parent
@@ -30,6 +32,8 @@ def _is_test_file(path: Path) -> bool:
 def _is_project_source(path: Path | None, root: Path) -> bool:
     """True if ``path`` is a .py source file of the project (not a test)."""
     if path is None or path.suffix != ".py" or not path.is_file() or _is_test_file(path):
+        return False
+    if context_path_reason(path, root) is not None:
         return False
     resolved = path.resolve()
     try:
@@ -144,6 +148,8 @@ class _Collector:
         if any(entry["node_id"] == report.nodeid for entry in self.failures):
             return  # first failure per test is enough (e.g., no teardown duplicate)
         test_file = _item_path(item)
+        if test_file is not None and context_path_reason(test_file, self.root) is not None:
+            test_file = None
         self.failures.append(
             {
                 "node_id": report.nodeid,
