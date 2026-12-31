@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,10 +32,15 @@ SENSITIVE_NAMES = frozenset(
         ".env.local",
         ".env.production",
         ".env.development",
+        ".envrc",
         "credentials",
         "credentials.json",
         "secrets.json",
     }
+)
+SECRET_PATTERNS = (
+    re.compile(r"\b(?:sk|ghp|github_pat|AKIA)[_-][A-Za-z0-9_-]{16,}\b"),
+    re.compile(r"(?i)\b(?:api[_-]?key|secret[_-]?key|password|token)\s*=\s*["'][^"']{16,}["']"),
 )
 SENSITIVE_SUFFIXES = frozenset(
     {".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".crt", ".cer"}
@@ -112,6 +118,10 @@ def _is_gitignored(path: Path, root: Path) -> bool:
     return result.returncode == 0
 
 
+def _contains_secret_pattern(content: str) -> bool:
+    return any(pattern.search(content) for pattern in SECRET_PATTERNS)
+
+
 def context_path_reason(path: Path, root: Path) -> str | None:
     """Returns why a candidate must be excluded, or None when it is safe."""
 
@@ -180,6 +190,9 @@ def collect_context(
             )
         except OSError as exc:
             excluded.append(ExcludedFile(role, display, f"could not read file: {exc}"))
+            continue
+        if _contains_secret_pattern(content):
+            excluded.append(ExcludedFile(role, display, "possible hard-coded secret"))
             continue
         files.append(ContextFile(role, path, content, project_root))
         seen.add(path)
