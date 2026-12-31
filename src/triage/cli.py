@@ -60,8 +60,8 @@ def _print_dry_run(path: str, tests: list[str] | None) -> None:
     for item in report.excluded:
         typer.echo(f"  EXCLUDED {item.role:6} {item.path} — {item.reason}")
     typer.echo(f"Total payload bytes: {report.total_bytes}")
-    if not report.files:
-        typer.echo("No safe files remain; the model will not be called.")
+    if not any(item.role == "source" for item in report.files):
+        typer.echo("No safe source file remains; the model will not be called.")
 
 
 @app.command()
