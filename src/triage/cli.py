@@ -106,6 +106,8 @@ def run(
     from triage.tui import run_tui
 
     try:
+        if not Path(path).is_dir():
+            raise FileNotFoundError(f"Project directory does not exist: {Path(path).resolve()}")
         if dry_run:
             _print_dry_run(path, tests)
             return
