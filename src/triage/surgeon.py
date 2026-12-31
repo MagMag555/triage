@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from triage.context import collect_context
+
 CompletionFn = Callable[..., Any]
 
 _DEFAULT_MODEL = "gpt-4o-mini"
@@ -111,25 +113,38 @@ def _build_messages(
     source_path: str | Path | None = None,
     test_code: str | None = None,
     test_path: str | Path | None = None,
+    project_root: str | Path | None = None,
 ) -> list[dict[str, str]]:
-    source_name = Path(source_path).name if source_path else "unknown_file.py"
+    root = Path(project_root).resolve() if project_root is not None else Path.cwd().resolve()
+    report = collect_context(
+        root,
+        [
+            ("source", source_path, code),
+            ("test", test_path, test_code),
+        ],
+    )
+    source = next((item for item in report.files if item.role == "source"), None)
+    if source is None:
+        reasons = "; ".join(f"{item.path}: {item.reason}" for item in report.excluded)
+        detail = f" ({reasons})" if reasons else ""
+        raise SurgeonError(f"Refusing to send source context{detail}.")
+    test = next((item for item in report.files if item.role == "test"), None)
     parts = [
-        f"File: {source_name}",
+        f"File: {source.relative_path}",
         "",
         "=== ORIGINAL CODE ===",
-        code.rstrip("\n"),
+        source.content.rstrip("\n"),
         "=== END ORIGINAL CODE ===",
         "",
         "=== FAILED TEST TRACEBACK ===",
         traceback.rstrip("\n"),
         "=== END TRACEBACK ===",
     ]
-    if test_code:
-        test_name = Path(test_path).name if test_path else "test_file.py"
+    if test is not None:
         parts += [
             "",
-            f"=== TEST FILE: {test_name} ===",
-            test_code.rstrip("\n"),
+            f"=== TEST FILE: {test.relative_path} ===",
+            test.content.rstrip("\n"),
             "=== END TEST FILE ===",
         ]
     parts += [
@@ -140,7 +155,6 @@ def _build_messages(
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": "\n".join(parts)},
     ]
-
 
 def _resolve_model(model: str | None) -> str:
     return model or os.environ.get("TRIAGE_MODEL") or _DEFAULT_MODEL
@@ -161,6 +175,7 @@ def request_fix(
     source_path: str | Path | None = None,
     test_code: str | None = None,
     test_path: str | Path | None = None,
+    project_root: str | Path | None = None,
     model: str | None = None,
     completion: CompletionFn | None = None,
 ) -> str:
@@ -192,6 +207,7 @@ def generate_treatment_plan(
     source_path: str | Path | None = None,
     test_code: str | None = None,
     test_path: str | Path | None = None,
+    project_root: str | Path | None = None,
     model: str | None = None,
     completion: CompletionFn | None = None,
 ) -> TreatmentPlan:
@@ -202,6 +218,7 @@ def generate_treatment_plan(
         source_path=source_path,
         test_code=test_code,
         test_path=test_path,
+        project_root=project_root,
         model=model,
         completion=completion,
     )
