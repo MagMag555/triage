@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from triage._pytest_plugin import REPORT_ENV_VAR
+from triage.context import context_path_reason
 
 _TIMEOUT_EXIT_CODE = 124
 
@@ -42,16 +43,19 @@ class RunResult:
         return self.exit_code == 0
 
 
-def _read_text(path: str | None) -> str | None:
+def _read_text(path: str | None, root: Path) -> str | None:
     if not path:
         return None
+    candidate = Path(path)
+    if context_path_reason(candidate, root) is not None:
+        return None
     try:
-        return Path(path).read_text(encoding="utf-8", errors="replace")
+        return candidate.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
 
 
-def _load_failures(report_file: Path) -> tuple[TestFailure, ...]:
+def _load_failures(report_file: Path, root: Path) -> tuple[TestFailure, ...]:
     """Reads the JSON report written by the pytest plugin."""
     try:
         raw = json.loads(report_file.read_text(encoding="utf-8"))
@@ -63,14 +67,20 @@ def _load_failures(report_file: Path) -> tuple[TestFailure, ...]:
             continue
         test_file = entry.get("test_file") or None
         source_file = entry.get("source_file") or None
+        test_code = _read_text(test_file, root)
+        source_code = _read_text(source_file, root)
+        if test_code is None:
+            test_file = None
+        if source_code is None:
+            source_file = None
         failures.append(
             TestFailure(
                 node_id=str(entry.get("node_id", "")),
                 traceback=str(entry.get("traceback", "")),
                 test_file=test_file,
-                test_code=_read_text(test_file),
+                test_code=test_code,
                 source_file=source_file,
-                source_code=_read_text(source_file),
+                source_code=source_code,
             )
         )
     return tuple(failures)
@@ -136,6 +146,6 @@ def run_pytest(
             return RunResult(exit_code=0, failures=(), output=output)
         return RunResult(
             exit_code=process.returncode,
-            failures=_load_failures(report_file),
+            failures=_load_failures(report_file, cwd),
             output=output,
         )
