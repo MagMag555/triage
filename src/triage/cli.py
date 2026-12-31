@@ -10,7 +10,7 @@ from typing import Annotated
 import typer
 
 from triage.context import collect_context
-from triage.runner import run_pytest
+from triage.runner import RunResult, TestFailure, run_pytest
 
 app = typer.Typer(
     name="triage",
@@ -25,8 +25,8 @@ def main() -> None:
     """Watch a project, run pytest on every change, and let an LLM propose a diff fix."""
 
 
-def _pick_failure(result: object) -> object | None:
-    failures = getattr(result, "failures", ())
+def _pick_failure(result: RunResult) -> TestFailure | None:
+    failures = result.failures
     candidates = [failure for failure in failures if failure.source_code and failure.source_file]
     return candidates[0] if candidates else (failures[0] if failures else None)
 
