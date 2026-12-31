@@ -40,7 +40,7 @@ SENSITIVE_NAMES = frozenset(
 )
 SECRET_PATTERNS = (
     re.compile(r"\b(?:sk|ghp|github_pat|AKIA)[_-][A-Za-z0-9_-]{16,}\b"),
-    re.compile(r"(?i)\b(?:api[_-]?key|secret[_-]?key|password|token)\s*=\s*["'][^"']{16,}["']"),
+    re.compile(r'(?i)\b(?:api[_-]?key|secret[_-]?key|password|token)\s*=\s*["\'][^"\']{16,}["\']'),
 )
 SENSITIVE_SUFFIXES = frozenset(
     {".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".crt", ".cer"}
